@@ -64,3 +64,13 @@ apps:
     license: MIT
     categories: [Development]
     public_source: true
+
+  - id: com.stonecode.cameracolorpallet
+    repo: StoneHub/Camera_Color_Pallet_App
+    channel: phone
+    signer: 81d0f3291dbbaa4491b3ff9b43fac4575bf180755d9928a57b3b7b872ceec7df
+    name: Camera Color Palette
+    summary: Point the camera at a scene and get its dominant colors with hex codes
+    license: MIT
+    categories: [Graphics]
+    public_source: true
