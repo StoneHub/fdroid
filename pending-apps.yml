@@ -110,3 +110,16 @@ apps:
     # Released (v0.1.0, hand-built, signer matches). Move to apps.yml once
     # FDROID_SOURCE_TOKEN covers this private repo. CI builds lack the real
     # Maps key, so don't tag 0.1.1 from CI until that's solved.
+
+  - id: com.monroestone.sunpathsitecapture
+    repo: StoneHub/sunpath-site-capture
+    channel: phone
+    signer: 8525af1aca4f4e5a459b5051e01cac2c31113025a225c48c1b3b70a2f50d4f19
+    name: Sunpath Site Capture
+    summary: Capture a garden site with seasonal sun paths and get South Carolina plant ideas
+    license: Proprietary
+    categories: [Science & Education]
+    public_source: false
+    # Released (v0.5.0-beta.2, CI-signed, the `beta` build type). Move to
+    # apps.yml once FDROID_SOURCE_TOKEN covers this private repo. Contains
+    # Firebase Analytics (off by default) and Play services location.
