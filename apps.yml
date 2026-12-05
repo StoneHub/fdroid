@@ -54,3 +54,13 @@ apps:
     license: MIT
     categories: [Development]
     public_source: true
+
+  - id: com.stonecode.devmodetoggle
+    repo: StoneHub/DevMode-tile
+    channel: phone
+    signer: 81a0a205020c973ffe47fe450d48b5f6cfb0549e47a37f1a0680fba65d54b841
+    name: USB Debug Toggle
+    summary: Turn USB debugging on and off from Quick Settings
+    license: MIT
+    categories: [Development]
+    public_source: true
