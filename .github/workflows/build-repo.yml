@@ -30,6 +30,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       # Optional fine-grained token with read access to private app repos.
       FDROID_SOURCE_TOKEN: ${{ secrets.FDROID_SOURCE_TOKEN }}
+      # Optional token that may start the monroes.tech deploy (see the last step).
+      SITE_DEPLOY_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -81,3 +83,10 @@ jobs:
               --notes "Built by the Build F-Droid repo workflow. monroes.tech deploys fdroid-site.tar.gz to /fdroid/."
           fi
           gh release upload repo-latest fdroid-site.tar.gz repo-info.json --clobber
+
+      # Monroe approved (2026-12-05) deploying monroes.tech whenever the repo
+      # changes, so new releases don't wait for the site's 3-day schedule.
+      # SITE_DEPLOY_TOKEN: fine-grained, Actions read/write on monroes-tech only.
+      - name: Deploy monroes.tech
+        if: steps.diff.outputs.publish == 'true' && env.SITE_DEPLOY_TOKEN != ''
+        run: GH_TOKEN="$SITE_DEPLOY_TOKEN" gh workflow run deploy-sites.yml -R StoneHub/monroes-tech --ref main

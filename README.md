@@ -16,7 +16,7 @@ This repository holds the shared machinery. The apps' code lives in their own re
 1. An app repo pushes a tag `vX.Y.Z` (the app's `versionName`, with a higher `versionCode` than the last release).
 2. The app's `release.yml` calls [`android-release.yml`](.github/workflows/android-release.yml) here. It builds the release APK, signs it with the app's own key from the repo's secrets, checks the signer against the pinned certificate and the version against the tag and the previous release, and attaches the APK to a GitHub release.
 3. [`build-repo.yml`](.github/workflows/build-repo.yml) runs every three hours (or by hand). [`scripts/build_repo.py`](scripts/build_repo.py) downloads the newest release APKs of every app in [`apps.yml`](apps.yml), drops any not signed with the app's pinned key, adds each app's fastlane metadata from its default branch, and runs `fdroid update` to write an index signed with the repo key. When anything changed it publishes `fdroid-site.tar.gz` and `repo-info.json` on the `repo-latest` release.
-4. monroes.tech's deploy (repo `monroes-tech`) unpacks that bundle into `/fdroid/` and publishes it to Firebase Hosting.
+4. When it publishes, it starts monroes.tech's deploy (repo `monroes-tech`, via the `SITE_DEPLOY_TOKEN` secret), which unpacks that bundle into `/fdroid/` and publishes it to Firebase Hosting. The site also deploys on its own every three days.
 
 A published APK never changes. The repo names it `<appId>_<versionCode>.apk` and monroes.tech caches APKs for a year, so the release workflow refuses to replace an APK already attached to a release. Fix a bad release by tagging a new version with a higher versionCode.
 
