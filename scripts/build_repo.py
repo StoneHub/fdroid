@@ -58,7 +58,11 @@ def build_tools() -> Path:
 def apk_signer_sha256(apk: Path) -> list[str]:
     out = subprocess.run([str(build_tools() / "apksigner"), "verify", "--print-certs", str(apk)],
                          check=True, capture_output=True, text=True).stdout
-    return re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]+)$", out, re.M)
+    # "Signer #1 certificate ..." or, for v3.1 rotation, "Signer (minSdkVersion=..) certificate ...".
+    digests = sorted(set(re.findall(r"^Signer[^\n]*? certificate SHA-256 digest: ([0-9a-f]{64})\s*$", out, re.M)))
+    if not digests:
+        log(f"    apksigner ({build_tools().name}) printed no signer digest:\n{out}")
+    return digests
 
 
 def apk_badging(apk: Path) -> dict[str, str]:
@@ -155,7 +159,8 @@ def collect_app(app: dict, workdir: Path, inputs: list[str]) -> None:
     repo, prefix, keep = app["repo"], app.get("tag_prefix", "v"), int(app.get("keep", 2))
     pin = app["signer"].replace(":", "").lower()
     if not re.fullmatch(r"[0-9a-f]{64}", pin):
-        raise SystemExit(f"{app['id']}: signer pin is not set")
+        log(f"  {app['id']}: no signer pin yet; not listed")
+        return
     taken = []
     for rel in releases(repo, prefix):
         if len(taken) >= keep:

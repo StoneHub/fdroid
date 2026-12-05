@@ -38,7 +38,7 @@ apps:
   - id: dev.cmfopen.companion
     repo: StoneHub/CMF-Companion
     channel: phone
-    signer: PENDING
+    signer: a22e99c3f7c899191a2fd6aed1533a600627dbb3bdae38c0b7a84d11b92eb593
     name: CMF Companion
     summary: Open companion app for the CMF Watch 3 Pro
     license: MIT

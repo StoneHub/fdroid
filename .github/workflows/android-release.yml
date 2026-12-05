@@ -148,11 +148,14 @@ jobs:
           apk="${apks[0]}"
 
           certs="$("$bt/apksigner" verify --print-certs "$apk")"
-          signer_count="$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' <<<"$certs" || true)"
-          actual="$(grep -m1 '^Signer #1 certificate SHA-256 digest:' <<<"$certs" | awk '{print $NF}')"
+          # "Signer #1 certificate ..." or, with key rotation, "Signer (minSdkVersion=..) certificate ...".
+          digests="$(grep -E '^Signer.* certificate SHA-256 digest: [0-9a-f]{64}$' <<<"$certs" | awk '{print $NF}' | sort -u)"
+          signer_count="$(grep -c . <<<"$digests" || true)"
+          actual="$(head -1 <<<"$digests")"
           expected="$(tr -d ': ' <<<"$EXPECTED_CERT" | tr 'A-F' 'a-f')"
           if [ "$signer_count" -ne 1 ] || [ "$actual" != "$expected" ]; then
-            echo "::error::APK signer is $actual ($signer_count signer(s)); the pinned certificate is $expected."
+            echo "$certs"
+            echo "::error::APK signer is ${actual:-unknown} ($signer_count signer(s)); the pinned certificate is $expected."
             exit 1
           fi
 

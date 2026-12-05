@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   release:
-    uses: StoneHub/fdroid/.github/workflows/android-release.yml@v1
+    uses: StoneHub/fdroid/.github/workflows/android-release.yml@main
     with:
       cert-sha256: "REPLACE_WITH_scripts/app-key.sh_fingerprint_OUTPUT"
       # module: app
