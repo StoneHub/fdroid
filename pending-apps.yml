@@ -1,0 +1,50 @@
+# Apps that are set up (key, release.yml, listing) but have no release yet.
+# Move an entry into apps.yml once its first release exists. Private repos
+# also need FDROID_SOURCE_TOKEN to cover them before they can be listed.
+
+apps:
+  - id: net.stonehub.shadowspider
+    repo: StoneHub/shadow-spider-android
+    channel: phone
+    signer: 421d1dbe94581f499a2e30bb715dc128b7d0c2da5bf9e3b70d74dbb08ce16bcf
+    name: Shadow Spider
+    summary: AR hide-and-seek with a virtual spider in your room
+    license: Proprietary
+    categories: [Games]
+    public_source: false
+    # first tag: v0.2.0-prototype; needs Google Play Services for AR
+
+  - id: com.stonehub.arkitmeasure
+    repo: StoneHub/ar-kit-measure
+    channel: phone
+    signer: a08effe6bb7bfcc6d970abc93797cfb3d847781b5950b0643338b8e431c0c89c
+    name: AR Kit Measure
+    summary: Measure distances, heights and areas with ARCore
+    license: Proprietary
+    categories: [Science & Education]
+    public_source: false
+    # first tag: v0.2.0; needs Google Play Services for AR
+
+  - id: space.monroe.paperfoldprobe
+    repo: StoneHub/paper-studio
+    channel: phone
+    signer: 8d1205348f36028142ff912547ee74ffee444c8ef8f8f60ead772d8717193b98
+    name: Paper Fold Probe
+    summary: Folds an on-screen sheet of paper as you fold your phone
+    license: Proprietary
+    categories: [Development]
+    public_source: false
+    tag_prefix: android-v
+    # first tag: android-v0.1.0
+
+  - id: com.stonecode.autotrail
+    repo: StoneHub/AutoTrail
+    channel: phone
+    signer: 8e1a70fa7c87890064ad3dfc42168973ceddd2232054a5f4d9214e66643bed4b
+    name: AutoTrail
+    summary: Off-road trail navigation for Android Auto
+    license: Proprietary
+    categories: [Navigation]
+    public_source: false
+    # first tag: v0.1.0; phone APK only (includes the Android Auto service).
+    # Not release-ready: recording is a TODO, placeholder icon.
