@@ -97,29 +97,3 @@ apps:
     # Release needs Monroe's go-ahead (repo rule). Push v0.1.0, then
     # `gh workflow run release.yml --ref v0.1.0` (Actions are manual-only there).
     # 128 MB APK with proprietary QAIRT runtime; SM8850 phones only.
-
-  - id: com.monroestone.wikiradius
-    repo: StoneHub/WikiRadiusMobile
-    channel: phone
-    signer: 6831138c34746e37c7f54efba128db4e2eeac19a7fa55677567be0d4bcfb2143
-    name: WikiRadius
-    summary: Explore geotagged Wikipedia articles around any point on a map
-    license: Proprietary
-    categories: [Navigation, Reading]
-    public_source: false
-    # Released (v0.1.0, hand-built, signer matches). Move to apps.yml once
-    # FDROID_SOURCE_TOKEN covers this private repo. CI builds lack the real
-    # Maps key, so don't tag 0.1.1 from CI until that's solved.
-
-  - id: com.monroestone.sunpathsitecapture
-    repo: StoneHub/sunpath-site-capture
-    channel: phone
-    signer: 8525af1aca4f4e5a459b5051e01cac2c31113025a225c48c1b3b70a2f50d4f19
-    name: Sunpath Site Capture
-    summary: Capture a garden site with seasonal sun paths and get South Carolina plant ideas
-    license: Proprietary
-    categories: [Science & Education]
-    public_source: false
-    # Released (v0.5.0-beta.2, CI-signed, the `beta` build type). Move to
-    # apps.yml once FDROID_SOURCE_TOKEN covers this private repo. Contains
-    # Firebase Analytics (off by default) and Play services location.

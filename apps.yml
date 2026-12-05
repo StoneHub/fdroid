@@ -85,3 +85,23 @@ apps:
     license: MIT
     categories: [Theming]
     public_source: true
+
+  - id: com.monroestone.wikiradius
+    repo: StoneHub/WikiRadiusMobile
+    channel: phone
+    signer: 6831138c34746e37c7f54efba128db4e2eeac19a7fa55677567be0d4bcfb2143
+    name: WikiRadius
+    summary: Explore geotagged Wikipedia articles around any point on a map
+    license: Proprietary
+    categories: [Navigation, Reading]
+    public_source: false
+
+  - id: com.monroestone.sunpathsitecapture
+    repo: StoneHub/sunpath-site-capture
+    channel: phone
+    signer: 8525af1aca4f4e5a459b5051e01cac2c31113025a225c48c1b3b70a2f50d4f19
+    name: Sunpath Site Capture
+    summary: Capture a garden site with seasonal sun paths and get South Carolina plant ideas
+    license: Proprietary
+    categories: [Science & Education]
+    public_source: false
