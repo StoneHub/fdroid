@@ -1,0 +1,21 @@
+# F-Droid hub agent instructions
+
+This is the one instruction file for every tool: Claude Code, Codex and T3 Code. `CLAUDE.md` only imports it. A rule for every tool goes here through a pull request, not into one tool's memory, settings or chat.
+
+## Project
+
+The shared pieces of Monroe's F-Droid repo (https://monroes.tech/fdroid/repo): the reusable release workflow app repos call, the per-app key script, the app list (`apps.yml`) and the index build. See README.md for how they fit together.
+
+- This repo is public. Never commit a keystore, password, token or anything a private app repo would not want public (source links, internal names). A private app is listed only once it has a release (Monroe, 2026-12-04), and never gets a source link (`public_source: false`).
+- Signing keys live in the macOS Keychain on the MacBook Pro (service `fdroid-signing`) and in each repo's Actions secrets. Agents may run `scripts/app-key.sh new`, `import` and `index-new`, which only write to the Keychain. Agents never read Keychain secrets; `push`, `fingerprint` and `export` are for Monroe.
+- Never replace an app's key once it has a release: installed copies could no longer update. The script refuses to.
+- Changes to `.github/workflows/android-release.yml` reach every app on its next release. Keep it backward compatible, and move the `v1` tag only after a dry run in one app repo passes.
+- Test the index build locally with a throwaway key (README.md, "Testing locally"), never the real index key.
+
+## Working across tools
+
+- Asks and status live in this repository's GitHub issues and pull requests. Check for an existing issue before opening one.
+- Work is done when its pull request is merged. The PR says `Closes #<issue>`.
+- If you stop before the work is merged, commit everything to the task's branch with a `HANDOFF.md` at the root, push, and keep a draft pull request linked on the issue. `HANDOFF.md` says who stopped and when, the issue, what is done, the next step, how to check it works, and any open question for Monroe.
+- If the branch you pick up has a `HANDOFF.md`, start there. Delete it in your last commit; a pull request that still contains one is not ready to merge.
+- Never put credentials, tokens or private message contents in an issue, a pull request or `HANDOFF.md`.

@@ -1,0 +1,80 @@
+# Builds the signed F-Droid index from the apps' release APKs and publishes it
+# as the `repo-latest` release (fdroid-site.tar.gz + repo-info.json).
+# monroes.tech's deploy downloads that bundle into /fdroid/.
+name: Build F-Droid repo
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even if no APK or metadata changed.
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [apps.yml, scripts/build_repo.py, assets/**, .github/workflows/build-repo.yml]
+
+concurrency:
+  group: build-repo
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Optional fine-grained token with read access to private app repos.
+      FDROID_SOURCE_TOKEN: ${{ secrets.FDROID_SOURCE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fdroidserver
+        run: pip install fdroidserver==2.4.6
+
+      - name: Build the repo
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+          FDROID_KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+          FDROID_KEY_PASSWORD: ${{ secrets.FDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          export FDROID_KEYSTORE_FILE="$RUNNER_TEMP/index.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$FDROID_KEYSTORE_FILE"
+          python scripts/build_repo.py --out site
+          rm -f "$FDROID_KEYSTORE_FILE"
+
+      - name: Decide whether anything changed
+        id: diff
+        run: |
+          new="$(jq -r .inputsHash site/fdroid/repo-info.json)"
+          old=""
+          if gh release download repo-latest -p repo-info.json -O "$RUNNER_TEMP/old-info.json" 2>/dev/null; then
+            old="$(jq -r '.inputsHash // ""' "$RUNNER_TEMP/old-info.json")"
+          fi
+          echo "Inputs: $new (published: ${old:-none})" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$new" != "$old" ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          jq -r '.apps[] | "- \(.name) \(.versionName) (\(.versionCode))"' site/fdroid/repo-info.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish repo-latest
+        if: steps.diff.outputs.publish == 'true'
+        run: |
+          tar -C site -czf fdroid-site.tar.gz fdroid
+          cp site/fdroid/repo-info.json repo-info.json
+          if ! gh release view repo-latest >/dev/null 2>&1; then
+            gh release create repo-latest --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "F-Droid repo (latest build)" \
+              --notes "Built by the Build F-Droid repo workflow. monroes.tech deploys fdroid-site.tar.gz to /fdroid/."
+          fi
+          gh release upload repo-latest fdroid-site.tar.gz repo-info.json --clobber

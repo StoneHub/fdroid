@@ -1,0 +1,56 @@
+# Apps in Monroe's F-Droid repos. scripts/build_repo.py reads this file.
+#
+# Per app:
+#   id         Android applicationId.
+#   repo       GitHub repo whose releases carry the signed APK.
+#   channel    Which F-Droid repo lists it (a key under `channels`).
+#   signer     SHA-256 of the app's signing certificate. Release APKs signed
+#              with anything else are skipped, so a wrong key never reaches users.
+#   name, summary   Fallbacks when the app repo has no fastlane metadata.
+#   license    SPDX id, or "Proprietary" when the repo has no license.
+#   categories F-Droid categories.
+#   public_source   true only for public repos; private repos never get a
+#              source link.
+#   keep       How many recent releases to list (default 2).
+#
+# Private repos are listed only once they have a release (Monroe, 2026-12-04).
+
+channels:
+  phone:
+    dir: fdroid
+    url: https://monroes.tech/fdroid/repo
+    name: Monroe Stone's Android apps
+    description: >-
+      Android apps written by Monroe Stone. Each app is built and signed by its
+      own GitHub Actions release workflow.
+
+apps:
+  - id: com.stonecode.screentimeouttile
+    repo: StoneHub/screen-timeout-tile
+    channel: phone
+    signer: ec61e04b3c48e57b25a2fca4476fd0c78eb673caede7f48804008cfcdb0ef301
+    name: Screen Timeout Tile
+    summary: Quick Settings tile that cycles the screen timeout
+    license: MIT
+    categories: [System]
+    public_source: true
+
+  - id: dev.cmfopen.companion
+    repo: StoneHub/CMF-Companion
+    channel: phone
+    signer: PENDING
+    name: CMF Companion
+    summary: Open companion app for the CMF Watch 3 Pro
+    license: MIT
+    categories: [Connectivity]
+    public_source: true
+
+  - id: com.monroestone.connectandroid
+    repo: StoneHub/connect-android
+    channel: phone
+    signer: PENDING
+    name: Connect Android
+    summary: Wireless debugging helper for a Mac
+    license: MIT
+    categories: [Development]
+    public_source: true
