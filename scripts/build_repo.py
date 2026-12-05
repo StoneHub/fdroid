@@ -58,8 +58,9 @@ def build_tools() -> Path:
 def apk_signer_sha256(apk: Path) -> list[str]:
     out = subprocess.run([str(build_tools() / "apksigner"), "verify", "--print-certs", str(apk)],
                          check=True, capture_output=True, text=True).stdout
-    # "Signer #1 certificate ..." or, for v3.1 rotation, "Signer (minSdkVersion=..) certificate ...".
-    digests = sorted(set(re.findall(r"^Signer[^\n]*? certificate SHA-256 digest: ([0-9a-f]{64})\s*$", out, re.M)))
+    # apksigner prints "Signer #1 certificate SHA-256 digest: x" (<= 36),
+    # "V2 Signer: certificate SHA-256 digest: x" (37+), or a minSdkVersion range with key rotation.
+    digests = sorted(set(re.findall(r"^(?:V[0-9.]+ )?Signer[^\n]*?certificate SHA-256 digest: ([0-9a-f]{64})\s*$", out, re.M)))
     if not digests:
         log(f"    apksigner ({build_tools().name}) printed no signer digest:\n{out}")
     return digests

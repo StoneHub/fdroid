@@ -148,8 +148,9 @@ jobs:
           apk="${apks[0]}"
 
           certs="$("$bt/apksigner" verify --print-certs "$apk")"
-          # "Signer #1 certificate ..." or, with key rotation, "Signer (minSdkVersion=..) certificate ...".
-          digests="$(grep -E '^Signer.* certificate SHA-256 digest: [0-9a-f]{64}$' <<<"$certs" | awk '{print $NF}' | sort -u)"
+          # "Signer #1 certificate SHA-256 digest: x" (apksigner <= 36), "V2 Signer: certificate
+          # SHA-256 digest: x" (37+), or a minSdkVersion range with key rotation. One unique cert allowed.
+          digests="$(grep -E '^(V[0-9.]+ )?Signer.*certificate SHA-256 digest: [0-9a-f]{64}$' <<<"$certs" | awk '{print $NF}' | sort -u)"
           signer_count="$(grep -c . <<<"$digests" || true)"
           actual="$(head -1 <<<"$digests")"
           expected="$(tr -d ': ' <<<"$EXPECTED_CERT" | tr 'A-F' 'a-f')"
