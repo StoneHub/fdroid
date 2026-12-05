@@ -9,7 +9,7 @@ The shared pieces of Monroe's F-Droid repo (https://monroes.tech/fdroid/repo): t
 - This repo is public. Never commit a keystore, password, token or anything a private app repo would not want public (source links, internal names). A private app is listed only once it has a release (Monroe, 2026-12-04), and never gets a source link (`public_source: false`).
 - Signing keys live in the macOS Keychain on the MacBook Pro (service `fdroid-signing`) and in each repo's Actions secrets. Agents may run `scripts/app-key.sh new`, `import` and `index-new`, which only write to the Keychain. Agents never read Keychain secrets; `push`, `fingerprint` and `export` are for Monroe.
 - Never replace an app's key once it has a release: installed copies could no longer update. The script refuses to.
-- App repos call `android-release.yml@main`, so a change to it reaches every app on its next release. Keep it backward compatible and dry-run it from one app repo (a PR that touches that repo's release.yml) before merging. The `v1` tag is an obsolete first cut; don't use it.
+- App repos call `android-release.yml@main`, so a change to it reaches every app on its next release. Keep it backward compatible and dry-run it from one app repo (a PR that touches that repo's release.yml) before merging. Published APKs are never replaced (monroes.tech caches them for a year).
 - Test the index build locally with a throwaway key (README.md, "Testing locally"), never the real index key.
 
 ## Working across tools

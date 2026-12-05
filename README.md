@@ -18,6 +18,8 @@ This repository holds the shared machinery. The apps' code lives in their own re
 3. [`build-repo.yml`](.github/workflows/build-repo.yml) runs every three hours (or by hand). [`scripts/build_repo.py`](scripts/build_repo.py) downloads the newest release APKs of every app in [`apps.yml`](apps.yml), drops any not signed with the app's pinned key, adds each app's fastlane metadata from its default branch, and runs `fdroid update` to write an index signed with the repo key. When anything changed it publishes `fdroid-site.tar.gz` and `repo-info.json` on the `repo-latest` release.
 4. monroes.tech's deploy (repo `monroes-tech`) unpacks that bundle into `/fdroid/` and publishes it to Firebase Hosting.
 
+A published APK never changes. The repo names it `<appId>_<versionCode>.apk` and monroes.tech caches APKs for a year, so the release workflow refuses to replace an APK already attached to a release. Fix a bad release by tagging a new version with a higher versionCode.
+
 ## Adding an app
 
 1. Create its key on the MacBook Pro: `scripts/app-key.sh new StoneHub/<repo> --cn "<App name>"`. This stores the keystore and password in the Keychain (service `fdroid-signing`) and sets the repo's `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets. It prints `cert-sha256`. For an app that already has a key, use `scripts/app-key.sh import StoneHub/<repo> <release-signing.properties>` instead.

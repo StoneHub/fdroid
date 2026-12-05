@@ -216,7 +216,14 @@ jobs:
           APK: ${{ steps.inspect.outputs.apk }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$APK" --clobber
+            # A published APK never changes: monroes.tech caches APKs for a year
+            # and F-Droid clients check the hash in the index. Release a new version instead.
+            existing="$(gh release view "$GITHUB_REF_NAME" --json assets --jq '[.assets[].name | select(endswith(".apk"))] | length')"
+            if [ "$existing" -gt 0 ]; then
+              echo "::error::$GITHUB_REF_NAME already has an APK. Published APKs are never replaced; tag a new version."
+              exit 1
+            fi
+            gh release upload "$GITHUB_REF_NAME" "$APK"
           else
             prerelease=()
             version="${GITHUB_REF_NAME#"$TAG_PREFIX"}"
