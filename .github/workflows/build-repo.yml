@@ -62,7 +62,10 @@ jobs:
             old="$(jq -r '.inputsHash // ""' "$RUNNER_TEMP/old-info.json")"
           fi
           echo "Inputs: $new (published: ${old:-none})" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$new" != "$old" ] || [ "${{ inputs.force }}" = "true" ]; then
+          count="$(jq '.apps | length' site/fdroid/repo-info.json)"
+          if [ "$count" -eq 0 ]; then
+            echo "::warning::No app has a release signed with its pinned key; not publishing an empty repo."
+          elif [ "$new" != "$old" ] || [ "${{ inputs.force }}" = "true" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
           jq -r '.apps[] | "- \(.name) \(.versionName) (\(.versionCode))"' site/fdroid/repo-info.json >> "$GITHUB_STEP_SUMMARY"
