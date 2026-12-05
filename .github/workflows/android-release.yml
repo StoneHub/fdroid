@@ -186,8 +186,11 @@ jobs:
             for prev in "$prev_dir"/*.apk; do
               prev_code="$("$bt/aapt2" dump badging "$prev" | head -1 | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
               if [ -n "$prev_code" ] && [ "$version_code" -le "$prev_code" ]; then
-                echo "::error::versionCode $version_code is not above $prev_code from $prev_tag."
-                exit 1
+                if [ "$IS_TAG" = "true" ]; then
+                  echo "::error::versionCode $version_code is not above $prev_code from $prev_tag."
+                  exit 1
+                fi
+                echo "::warning::versionCode $version_code is not above $prev_code from $prev_tag; bump it before tagging."
               fi
             done
           fi
