@@ -26,6 +26,8 @@ This repository holds the shared machinery. The apps' code lives in their own re
 4. Open a PR with the new release.yml: the release workflow dry-runs on it (build, sign, verify, no release). After merge, tag a release.
 5. Add the app to `apps.yml` with the same `signer` pin.
 
+Build-time keys (a Maps API key, say): put the `local.properties` lines in the app repo's `LOCAL_PROPERTIES` Actions secret. The release workflow appends them to `local.properties` before the build. Restrict such a key to the app's package and release certificate SHA-1.
+
 Private repos: list an app only once it has a release, with `public_source: false`, and make sure the hub's `FDROID_SOURCE_TOKEN` secret (a fine-grained token with read access to its contents) covers the repo.
 
 ## Keys

@@ -60,6 +60,9 @@ on:
         required: true
       ANDROID_KEY_PASSWORD:
         required: true
+      LOCAL_PROPERTIES:
+        description: Optional lines appended to <project-dir>/local.properties before the build, for build-time keys such as a Maps API key.
+        required: false
     outputs:
       version-code:
         value: ${{ jobs.release.outputs.version-code }}
@@ -111,8 +114,13 @@ jobs:
           MODULE: ${{ inputs.module }}
           GRADLE_TASK: ${{ inputs.gradle-task }}
           GRADLE_ARGS: ${{ inputs.gradle-args }}
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
         run: |
           umask 077
+          if [ -n "$LOCAL_PROPERTIES" ]; then
+            printf '\n%s\n' "$LOCAL_PROPERTIES" >> local.properties
+            echo "Appended the LOCAL_PROPERTIES secret to local.properties."
+          fi
           keystore="$RUNNER_TEMP/release.keystore"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
           chmod +x ./gradlew
