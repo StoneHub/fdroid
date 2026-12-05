@@ -48,12 +48,13 @@ apps:
   - id: com.monroestone.connectandroid
     repo: StoneHub/connect-android
     channel: phone
-    signer: PENDING
+    signer: c76bf8222264d6730164655cced8289640ac95ba5368b40a4995c6d234391a5c
     name: Connect Android
-    summary: Wireless debugging helper for a Mac
+    summary: Wireless debugging tile and widget for the Connect Android Mac app
     license: MIT
     categories: [Development]
     public_source: true
+    tag_prefix: android-v
 
   - id: com.stonecode.devmodetoggle
     repo: StoneHub/DevMode-tile
@@ -73,4 +74,14 @@ apps:
     summary: Point the camera at a scene and get its dominant colors with hex codes
     license: MIT
     categories: [Graphics]
+    public_source: true
+
+  - id: com.stonecode.simplehomescreen
+    repo: StoneHub/SimpleHomeScreen
+    channel: phone
+    signer: f4c96834ac4d6fdf1746c0313c66a505ec208ce250cab79e773dced2744a41e1
+    name: Simple Home
+    summary: Calm, dashboard-first home screen with automatically sorted category pages
+    license: MIT
+    categories: [Theming]
     public_source: true
