@@ -48,3 +48,39 @@ apps:
     public_source: false
     # first tag: v0.1.0; phone APK only (includes the Android Auto service).
     # Not release-ready: recording is a TODO, placeholder icon.
+
+  - id: com.ardimension
+    repo: StoneHub/TapMeasure
+    channel: phone
+    signer: 52458234484585d575700d3bcfe19e3940ccc554816bd5a6b4f82c43149c9651
+    name: AR Dimension
+    summary: Early AR measurement app built on ARCore
+    license: MIT
+    categories: [Science & Education]
+    public_source: true
+    # first tag: v0.1.0. Not working yet (Gemini + overlay steps are TODOs).
+    # App id "com.ardimension" is permanent once released; consider com.stonecode.*.
+
+  - id: com.monroe.splatcapture
+    repo: StoneHub/SplatCaptureAndroid
+    channel: phone
+    signer: 62fe9b57dabb262cf0a02d619951b0984f68b8e1a22d61d004c8966c603ece3b
+    name: Splat Capture
+    summary: PENDING
+    license: Proprietary
+    categories: [Multimedia]
+    public_source: false
+    # Branch release/fdroid-signing, no PR: the repo forbids GitHub-hosted
+    # runners (issue #4). Needs a runs-on input or Monroe's OK.
+
+  - id: com.stoneworks.airoaster
+    repo: StoneHub/AI_Roaster
+    channel: phone
+    signer: 6d2e3cbcd54559a3e893945d42fbda31d608f47b53c668ad1e40d993705038fd
+    name: AI Roaster
+    summary: Selfie roasts written by Gemini
+    license: Proprietary
+    categories: [Multimedia]
+    public_source: false
+    # first tag: v1.0.0. CI builds have no Gemini key, so roasts won't work
+    # until it uses a backend proxy or Firebase AI Logic.
