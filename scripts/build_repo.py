@@ -90,9 +90,9 @@ def download_asset(repo: str, asset: dict, dest: Path) -> None:
     dest.write_bytes(data)
 
 
-def fetch_fastlane(repo: str, tag: str, dest: Path) -> bool:
-    """Copy fastlane/metadata/android/<locale>/ from the tag into dest/<locale>/."""
-    data = gh("api", f"repos/{repo}/tarball/{tag}", binary=True)
+def fetch_fastlane(repo: str, ref: str, dest: Path) -> bool:
+    """Copy fastlane/metadata/android/<locale>/ at ref into dest/<locale>/."""
+    data = gh("api", f"repos/{repo}/tarball/{ref}", binary=True)
     found = False
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
         for member in tar.getmembers():
@@ -194,8 +194,11 @@ def collect_app(app: dict, workdir: Path, inputs: list[str]) -> None:
     meta_dir = workdir / "metadata"
     meta_dir.mkdir(exist_ok=True)
     (meta_dir / f"{app['id']}.yml").write_text(yaml.safe_dump(app_metadata(app), sort_keys=False))
-    if fetch_fastlane(repo, taken[0][0], meta_dir / app["id"]):
-        log(f"  {app['id']}: fastlane metadata from {taken[0][0]}")
+    # Store text and images come from the default branch, so a listing can be
+    # improved without a new release. Changelogs are keyed by versionCode.
+    ref = app.get("metadata_ref") or json.loads(gh("api", f"repos/{repo}"))["default_branch"]
+    if fetch_fastlane(repo, ref, meta_dir / app["id"]):
+        log(f"  {app['id']}: fastlane metadata from {ref}")
     for f in sorted((meta_dir / app["id"]).rglob("*")) if (meta_dir / app["id"]).exists() else []:
         if f.is_file():
             inputs.append(f"meta:{f.relative_to(meta_dir)}:{sha256_file(f)}")
