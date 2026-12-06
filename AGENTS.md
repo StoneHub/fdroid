@@ -7,6 +7,7 @@ This is the one instruction file for every tool: Claude Code, Codex and T3 Code.
 The shared pieces of Monroe's F-Droid repo (https://monroes.tech/fdroid/repo): the reusable release workflow app repos call, the per-app key script, the app list (`apps.yml`) and the index build. See README.md for how they fit together.
 
 - This repo is public. Never commit a keystore, password, token or anything a private app repo would not want public (source links, internal names). A private app is listed only once it has a release (Monroe, 2026-12-04), and never gets a source link (`public_source: false`).
+- When an app feature is complete and the council approves it, publish the signed update to Monroe’s F-Droid repository without asking again. Verify the new version is available in the served index. Leave the Fold’s default launcher unchanged.
 - Signing keys live in the macOS Keychain on the MacBook Pro (service `fdroid-signing`) and in each repo's Actions secrets. Agents may run `scripts/app-key.sh new`, `import` and `index-new`, which only write to the Keychain. Agents never read Keychain secrets; `push`, `fingerprint` and `export` are for Monroe.
 - Never replace an app's key once it has a release: installed copies could no longer update. The script refuses to.
 - App repos call `android-release.yml@main`, so a change to it reaches every app on its next release. Keep it backward compatible and dry-run it from one app repo (a PR that touches that repo's release.yml) before merging. Published APKs are never replaced (monroes.tech caches them for a year).
