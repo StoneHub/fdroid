@@ -20,5 +20,9 @@ No report confirms the F-Droid client installs or updates apps on Horizon OS. Te
 ## QuickCopyAR readiness (not release-ready)
 Unity 6000.3.2f1 with OpenXR (README says 2022.3 / Meta XR SDK). Build app id is still `com.DefaultCompany.MixedRealityTemplate` (manifest says `com.flyingchangesfarm.quickcopy`); versionCode 1, company DefaultCompany; custom manifest and Gradle template are off, so the ML Kit dependency and passthrough/hand-tracking entries are probably not in the build; only SampleScene is built. GameCI images seen: `6000.3.30f1-android`, so an editor bump may be needed.
 
-## Monroe's decisions
-1. Permanent app id. 2. Unity Personal OK; install Unity Hub on the Pro, activate, set the `UNITY_*` secrets himself. 3. Editor bump to 6000.3.30f1 if needed. 4. Mark NonFreeComp/NonFreeDep anti-features (Unity, ML Kit)? 5. Repo name and the `fdroid-quest` address.
+## Monroe's decisions (2026-12-05)
+1. App id: `com.monroestone.quickcopyar`.
+2. Build on the Pro by hand, not GameCI: no Unity secrets in GitHub. Monroe installs Unity Hub and the project's editor (with Android Build Support) on the Pro and signs in; releases are built, zipaligned and signed locally with the app's own key, and the APK is uploaded to a GitHub release (like WikiRadius 0.1.0). The editor-bump question goes away.
+3. Flag the listing NonFreeComp/NonFreeDep (Unity, ML Kit).
+4. Repo "Monroe Stone's Quest apps" at https://monroes.tech/fdroid-quest/repo, own index key.
+Still gated on the headset test above.

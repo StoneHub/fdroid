@@ -105,3 +105,44 @@ apps:
     license: Proprietary
     categories: [Science & Education]
     public_source: false
+
+  - id: net.stonehub.shadowspider
+    repo: StoneHub/shadow-spider-android
+    channel: phone
+    signer: 421d1dbe94581f499a2e30bb715dc128b7d0c2da5bf9e3b70d74dbb08ce16bcf
+    name: Shadow Spider
+    summary: AR hide-and-seek with a virtual spider in your room
+    license: Proprietary
+    categories: [Games]
+    public_source: false
+
+  - id: com.stonehub.arkitmeasure
+    repo: StoneHub/ar-kit-measure
+    channel: phone
+    signer: a08effe6bb7bfcc6d970abc93797cfb3d847781b5950b0643338b8e431c0c89c
+    name: AR Kit Measure
+    summary: Measure distances, heights and areas with ARCore
+    license: Proprietary
+    categories: [Science & Education]
+    public_source: false
+
+  - id: space.monroe.paperfoldprobe
+    repo: StoneHub/paper-studio
+    channel: phone
+    signer: 8d1205348f36028142ff912547ee74ffee444c8ef8f8f60ead772d8717193b98
+    name: Paper Fold Probe
+    summary: Folds an on-screen sheet of paper as you fold your phone
+    license: Proprietary
+    categories: [Development]
+    public_source: false
+    tag_prefix: android-v
+
+  - id: com.monroestone.jotmodellab
+    repo: StoneHub/jot-android
+    channel: phone
+    signer: 96be604adc18710c990eaacaf62a050cb23bd828dbfe5cf95d635a324a64c25c
+    name: Jot Model Lab
+    summary: On-device dictation and cleanup test bench for Snapdragon 8 Elite Gen 5 NPUs
+    license: MIT
+    categories: [Science & Education]
+    public_source: true

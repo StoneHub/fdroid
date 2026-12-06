@@ -3,40 +3,6 @@
 # also need FDROID_SOURCE_TOKEN to cover them before they can be listed.
 
 apps:
-  - id: net.stonehub.shadowspider
-    repo: StoneHub/shadow-spider-android
-    channel: phone
-    signer: 421d1dbe94581f499a2e30bb715dc128b7d0c2da5bf9e3b70d74dbb08ce16bcf
-    name: Shadow Spider
-    summary: AR hide-and-seek with a virtual spider in your room
-    license: Proprietary
-    categories: [Games]
-    public_source: false
-    # first tag: v0.2.0-prototype; needs Google Play Services for AR
-
-  - id: com.stonehub.arkitmeasure
-    repo: StoneHub/ar-kit-measure
-    channel: phone
-    signer: a08effe6bb7bfcc6d970abc93797cfb3d847781b5950b0643338b8e431c0c89c
-    name: AR Kit Measure
-    summary: Measure distances, heights and areas with ARCore
-    license: Proprietary
-    categories: [Science & Education]
-    public_source: false
-    # first tag: v0.2.0; needs Google Play Services for AR
-
-  - id: space.monroe.paperfoldprobe
-    repo: StoneHub/paper-studio
-    channel: phone
-    signer: 8d1205348f36028142ff912547ee74ffee444c8ef8f8f60ead772d8717193b98
-    name: Paper Fold Probe
-    summary: Folds an on-screen sheet of paper as you fold your phone
-    license: Proprietary
-    categories: [Development]
-    public_source: false
-    tag_prefix: android-v
-    # first tag: android-v0.1.0
-
   - id: com.stonecode.autotrail
     repo: StoneHub/AutoTrail
     channel: phone
@@ -48,6 +14,7 @@ apps:
     public_source: false
     # first tag: v0.1.0; phone APK only (includes the Android Auto service).
     # Not release-ready: recording is a TODO, placeholder icon.
+    # Needs work (Monroe, 2026-12-05).
 
   - id: com.ardimension
     repo: StoneHub/TapMeasure
@@ -60,6 +27,7 @@ apps:
     public_source: true
     # first tag: v0.1.0. Not working yet (Gemini + overlay steps are TODOs).
     # App id "com.ardimension" is permanent once released; consider com.stonecode.*.
+    # Needs work (Monroe, 2026-12-05): not working yet; CI has no Gemini key.
 
   - id: com.monroe.splatcapture
     repo: StoneHub/SplatCaptureAndroid
@@ -72,6 +40,7 @@ apps:
     public_source: false
     # Branch release/fdroid-signing, no PR: the repo forbids GitHub-hosted
     # runners (issue #4). Needs a runs-on input or Monroe's OK.
+    # Needs more development before it goes on a phone (Monroe, 2026-12-05).
 
   - id: com.stoneworks.airoaster
     repo: StoneHub/AI_Roaster
@@ -84,16 +53,4 @@ apps:
     public_source: false
     # first tag: v1.0.0. CI builds have no Gemini key, so roasts won't work
     # until it uses a backend proxy or Firebase AI Logic.
-
-  - id: com.monroestone.jotmodellab
-    repo: StoneHub/jot-android
-    channel: phone
-    signer: 96be604adc18710c990eaacaf62a050cb23bd828dbfe5cf95d635a324a64c25c
-    name: Jot Model Lab
-    summary: On-device dictation and cleanup test bench for Snapdragon 8 Elite Gen 5 NPUs
-    license: MIT
-    categories: [Science & Education]
-    public_source: true
-    # Release needs Monroe's go-ahead (repo rule). Push v0.1.0, then
-    # `gh workflow run release.yml --ref v0.1.0` (Actions are manual-only there).
-    # 128 MB APK with proprietary QAIRT runtime; SM8850 phones only.
+    # Needs work (Monroe, 2026-12-05): CI builds have no Gemini key.
