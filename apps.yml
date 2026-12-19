@@ -146,3 +146,14 @@ apps:
     license: MIT
     categories: [Science & Education]
     public_source: true
+
+  - id: dev.tailops.companion
+    repo: StoneHub/tailops-monitor
+    channel: phone
+    signer: e9d06b9c3cda07e4e6e12eccf410d941ce0f37b62ede00d0b09943a358a4cd3f
+    name: TailOps
+    summary: Forward Android OTP verification codes to TailOps on your Mac over Tailscale
+    license: MIT
+    categories: [Connectivity, Security]
+    public_source: true
+    tag_prefix: android-v
