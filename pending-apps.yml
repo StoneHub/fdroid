@@ -16,19 +16,6 @@ apps:
     # Not release-ready: recording is a TODO, placeholder icon.
     # Needs work (Monroe, 2026-12-05).
 
-  - id: com.ardimension
-    repo: StoneHub/TapMeasure
-    channel: phone
-    signer: 52458234484585d575700d3bcfe19e3940ccc554816bd5a6b4f82c43149c9651
-    name: AR Dimension
-    summary: Early AR measurement app built on ARCore
-    license: MIT
-    categories: [Science & Education]
-    public_source: true
-    # first tag: v0.1.0. Not working yet (Gemini + overlay steps are TODOs).
-    # App id "com.ardimension" is permanent once released; consider com.stonecode.*.
-    # Needs work (Monroe, 2026-12-05): not working yet; CI has no Gemini key.
-
   - id: com.monroe.splatcapture
     repo: StoneHub/SplatCaptureAndroid
     channel: phone
