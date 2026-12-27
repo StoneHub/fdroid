@@ -3,7 +3,7 @@
 
 For each app in apps.yml it downloads the APKs of the most recent releases,
 keeps only those signed with the app's pinned certificate, pulls the app's
-fastlane metadata from the release tag, and runs `fdroid update` to write a
+fastlane metadata from the default branch, and runs `fdroid update` to write a
 signed index. The result is a folder per channel under --out, plus
 repo-info.json, ready to be packed as fdroid-site.tar.gz.
 
@@ -111,13 +111,13 @@ def fetch_fastlane(repo: str, ref: str, dest: Path) -> bool:
     return found
 
 
-def app_metadata(app: dict) -> dict:
+def write_app_metadata(app: dict, version_codes: list[int], meta_dir: Path) -> None:
     meta = {
         "Categories": app.get("categories", []),
         "License": app["license"],
         "AuthorName": app.get("author", "Monroe Stone"),
-        "Name": app["name"],
-        "Summary": app["summary"],
+        # fdroidserver attaches changelogs/<code>.txt to matching Builds only.
+        "Builds": [{"versionCode": code} for code in sorted(version_codes)],
     }
     if app.get("public_source"):
         meta["SourceCode"] = f"https://github.com/{app['repo']}"
@@ -127,7 +127,18 @@ def app_metadata(app: dict) -> dict:
         meta["WebSite"] = app["website"]
     if app.get("description"):
         meta["Description"] = app["description"]
-    return meta
+    (meta_dir / f"{app['id']}.yml").write_text(yaml.safe_dump(meta, sort_keys=False))
+
+    # Global Name/Summary fields override every locale in index-v2. Supply
+    # fallbacks as localized text instead, without hiding other translations.
+    default = meta_dir / app["id"] / "en-US"
+    default.mkdir(parents=True, exist_ok=True)
+    for key, filename in (("name", "title.txt"), ("summary", "short_description.txt")):
+        path = default / filename
+        if not path.is_file():
+            path = default / f"{key}.txt"  # fdroidserver also reads name.txt and summary.txt
+        if not path.is_file() or not path.read_text(errors="replace").strip():
+            path.write_text(app[key])
 
 
 def write_config(workdir: Path, channel: dict) -> None:
@@ -187,20 +198,21 @@ def collect_app(app: dict, workdir: Path, inputs: list[str]) -> None:
                 continue
             shutil.move(apk, dest)
             inputs.append(f"{app['id']}:{code}:{sha256_file(dest)}")
-            taken.append((rel["tag_name"], code))
+            taken.append(int(code))
             log(f"  {repo} {rel['tag_name']}: versionCode {code}")
     if not taken:
         log(f"  {app['id']}: no release signed with the pinned key yet; not listed")
         return
     meta_dir = workdir / "metadata"
     meta_dir.mkdir(exist_ok=True)
-    (meta_dir / f"{app['id']}.yml").write_text(yaml.safe_dump(app_metadata(app), sort_keys=False))
     # Store text and images come from the default branch, so a listing can be
     # improved without a new release. Changelogs are keyed by versionCode.
     ref = app.get("metadata_ref") or json.loads(gh("api", f"repos/{repo}"))["default_branch"]
     if fetch_fastlane(repo, ref, meta_dir / app["id"]):
         log(f"  {app['id']}: fastlane metadata from {ref}")
-    for f in sorted((meta_dir / app["id"]).rglob("*")) if (meta_dir / app["id"]).exists() else []:
+    write_app_metadata(app, taken, meta_dir)
+    # A change to generated metadata must trigger a rebuild even with identical APKs.
+    for f in [meta_dir / f"{app['id']}.yml", *sorted((meta_dir / app["id"]).rglob("*"))]:
         if f.is_file():
             inputs.append(f"meta:{f.relative_to(meta_dir)}:{sha256_file(f)}")
 
