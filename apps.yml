@@ -45,17 +45,6 @@ apps:
     categories: [Connectivity]
     public_source: true
 
-  - id: com.monroestone.connectandroid
-    repo: StoneHub/connect-android
-    channel: phone
-    signer: c76bf8222264d6730164655cced8289640ac95ba5368b40a4995c6d234391a5c
-    name: Connect Android
-    summary: Wireless debugging tile and widget for the Connect Android Mac app
-    license: MIT
-    categories: [Development]
-    public_source: true
-    tag_prefix: android-v
-
   - id: com.stonecode.devmodetoggle
     repo: StoneHub/DevMode-tile
     channel: phone
@@ -152,7 +141,7 @@ apps:
     channel: phone
     signer: e9d06b9c3cda07e4e6e12eccf410d941ce0f37b62ede00d0b09943a358a4cd3f
     name: TailOps
-    summary: Forward Android OTP verification codes to TailOps on your Mac over Tailscale
+    summary: Verification codes to your Mac, and one-tap wireless debugging
     license: MIT
     categories: [Connectivity, Security]
     public_source: true
