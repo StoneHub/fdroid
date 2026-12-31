@@ -34,7 +34,13 @@ Private repos: list an app only once it has a release, with `public_source: fals
 
 ## Keys
 
-Every app has its own signing key; the repo index has another. All live in the MacBook Pro's login Keychain under service `fdroid-signing` and in GitHub Actions secrets. Losing an app's key means its users must uninstall and reinstall to get updates, so keep a backup (`scripts/app-key.sh export`, run by Monroe). Agents never read Keychain secrets.
+Every app has its own signing key; the repo index has another. All live in the MacBook Pro's login Keychain under service `fdroid-signing` and in GitHub Actions secrets, and `scripts/app-key.sh` backs them up to 1Password (`Personal` vault by default, item `F-Droid Signing Key - <owner/repo>`, with the `.p12` file attached and passwords concealed). Losing an app's key means its users must uninstall and reinstall to get updates. To back up existing Keychain keys to 1Password (Monroe-run, since agents never read Keychain secrets):
+
+```sh
+scripts/app-key.sh backup-1password --all
+```
+
+Or export a raw `.p12` copy with `scripts/app-key.sh export <owner/repo> <dir>`.
 
 ## Testing locally
 
