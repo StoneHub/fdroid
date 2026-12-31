@@ -41,10 +41,10 @@ def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
 
-def gh(*args: str, binary: bool = False) -> bytes | str:
+def gh(*args: str, binary: bool = False, token_env: str = GH_ENV_TOKEN) -> bytes | str:
     env = dict(os.environ)
-    if env.get(GH_ENV_TOKEN):
-        env["GH_TOKEN"] = env[GH_ENV_TOKEN]
+    if env.get(token_env):
+        env["GH_TOKEN"] = env[token_env]
     out = subprocess.run(["gh", *args], check=True, capture_output=True, env=env)
     return out.stdout if binary else out.stdout.decode()
 
@@ -80,20 +80,20 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def releases(repo: str, prefix: str) -> list[dict]:
-    data = json.loads(gh("api", f"repos/{repo}/releases?per_page=50"))
+def releases(repo: str, prefix: str, token_env: str = GH_ENV_TOKEN) -> list[dict]:
+    data = json.loads(gh("api", f"repos/{repo}/releases?per_page=50", token_env=token_env))
     out = [r for r in data if not r["draft"] and r["tag_name"].startswith(prefix)]
     return sorted(out, key=lambda r: r["published_at"] or "", reverse=True)
 
 
-def download_asset(repo: str, asset: dict, dest: Path) -> None:
-    data = gh("api", "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{asset['id']}", binary=True)
+def download_asset(repo: str, asset: dict, dest: Path, token_env: str = GH_ENV_TOKEN) -> None:
+    data = gh("api", "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{asset['id']}", binary=True, token_env=token_env)
     dest.write_bytes(data)
 
 
-def fetch_fastlane(repo: str, ref: str, dest: Path) -> bool:
+def fetch_fastlane(repo: str, ref: str, dest: Path, token_env: str = GH_ENV_TOKEN) -> bool:
     """Copy fastlane/metadata/android/<locale>/ at ref into dest/<locale>/."""
-    data = gh("api", f"repos/{repo}/tarball/{ref}", binary=True)
+    data = gh("api", f"repos/{repo}/tarball/{ref}", binary=True, token_env=token_env)
     found = False
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
         for member in tar.getmembers():
@@ -169,12 +169,16 @@ def write_config(workdir: Path, channel: dict) -> None:
 
 def collect_app(app: dict, workdir: Path, inputs: list[str]) -> None:
     repo, prefix, keep = app["repo"], app.get("tag_prefix", "v"), int(app.get("keep", 2))
+    token_env = app.get("token_env") or GH_ENV_TOKEN
+    if app.get("token_env") and not app.get("public_source") and not os.environ.get(token_env):
+        log(f"  {app['id']}: {token_env} is not set; not listed")
+        return
     pin = app["signer"].replace(":", "").lower()
     if not re.fullmatch(r"[0-9a-f]{64}", pin):
         log(f"  {app['id']}: no signer pin yet; not listed")
         return
     taken = []
-    for rel in releases(repo, prefix):
+    for rel in releases(repo, prefix, token_env=token_env):
         if len(taken) >= keep:
             break
         apks = [a for a in rel["assets"] if a["name"].endswith(".apk")]
@@ -183,7 +187,7 @@ def collect_app(app: dict, workdir: Path, inputs: list[str]) -> None:
             continue
         with tempfile.TemporaryDirectory() as tmp:
             apk = Path(tmp) / "a.apk"
-            download_asset(repo, apks[0], apk)
+            download_asset(repo, apks[0], apk, token_env=token_env)
             signers = apk_signer_sha256(apk)
             if signers != [pin]:
                 log(f"  {repo} {rel['tag_name']}: signed by {signers}, not the pinned key, skipped")
@@ -207,8 +211,8 @@ def collect_app(app: dict, workdir: Path, inputs: list[str]) -> None:
     meta_dir.mkdir(exist_ok=True)
     # Store text and images come from the default branch, so a listing can be
     # improved without a new release. Changelogs are keyed by versionCode.
-    ref = app.get("metadata_ref") or json.loads(gh("api", f"repos/{repo}"))["default_branch"]
-    if fetch_fastlane(repo, ref, meta_dir / app["id"]):
+    ref = app.get("metadata_ref") or json.loads(gh("api", f"repos/{repo}", token_env=token_env))["default_branch"]
+    if fetch_fastlane(repo, ref, meta_dir / app["id"], token_env=token_env):
         log(f"  {app['id']}: fastlane metadata from {ref}")
     write_app_metadata(app, taken, meta_dir)
     # A change to generated metadata must trigger a rebuild even with identical APKs.

@@ -28,6 +28,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       # Optional fine-grained token with read access to private app repos.
       FDROID_SOURCE_TOKEN: ${{ secrets.FDROID_SOURCE_TOKEN }}
+      # Optional fine-grained token with Contents:read on private SplatsFactory repos.
+      FDROID_SPLATSFACTORY_TOKEN: ${{ secrets.FDROID_SPLATSFACTORY_TOKEN }}
       # Optional token that may start the monroes.tech deploy (see the last step).
       SITE_DEPLOY_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
     steps:
