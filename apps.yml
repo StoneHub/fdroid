@@ -166,3 +166,4 @@ apps:
     license: Proprietary
     categories: [Multimedia]
     public_source: false
+    token_env: FDROID_SPLATSFACTORY_TOKEN
