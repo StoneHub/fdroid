@@ -58,24 +58,62 @@ cert_sha256() { # keystore alias storepass
     | sed -n 's/^[[:space:]]*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f'
 }
 
+OP_EXISTING_TITLES=""
+OP_PREFLIGHT_DONE=0
+
 op_item_title() { # prefix
   printf 'F-Droid Signing Key - %s' "$1"
+}
+
+op_preflight() { # required:0|1
+  local required="${1:-0}" accts titles
+  [[ "$OP_PREFLIGHT_DONE" -eq 1 ]] && return 0
+  if ! command -v op >/dev/null 2>&1; then
+    if [[ "$required" -eq 1 ]]; then
+      die "1Password CLI (op) is not installed"
+    fi
+    echo "Warning: 1Password CLI (op) not found; run 'scripts/app-key.sh backup-1password <repo>' later." >&2
+    return 1
+  fi
+
+  accts="$(op account list --format json </dev/null 2>/dev/null || true)"
+  if ! python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if isinstance(d, list) and len(d) > 0 else 1)' <<<"$accts" 2>/dev/null; then
+    local msg="1Password CLI sees no accounts in this terminal. Check: (1) 1Password -> Settings -> Developer -> Integrate with 1Password CLI is ON, and (2) macOS System Settings -> Privacy & Security -> Files & Folders -> allow this terminal app to access 1Password (or run from a terminal that already has access)."
+    if [[ "$required" -eq 1 ]]; then
+      die "$msg"
+    fi
+    echo "Warning: $msg" >&2
+    return 1
+  fi
+
+  if ! titles="$(op item list --vault "$OP_VAULT" --format json </dev/null | python3 -c 'import json,sys
+for item in json.load(sys.stdin):
+    t = item.get("title")
+    if t:
+        print(t)')" ; then
+    local msg="failed to list items in 1Password vault '$OP_VAULT' (unlock 1Password / approve Touch ID and retry)"
+    if [[ "$required" -eq 1 ]]; then
+      die "$msg"
+    fi
+    echo "Warning: $msg" >&2
+    return 1
+  fi
+
+  OP_EXISTING_TITLES="$titles"
+  OP_PREFLIGHT_DONE=1
+  return 0
 }
 
 # op_backup <prefix> <keystore-file> <alias> <storepass> <keypass> <cert-sha256> <required:0|1>
 op_backup() {
   local prefix="$1" ks="$2" alias="$3" sp="$4" kp="$5" fp="$6" required="${7:-0}"
   local title p12_name b64
-  if ! command -v op >/dev/null 2>&1; then
-    if [[ "$required" -eq 1 ]]; then
-      die "1Password CLI (op) is not installed"
-    fi
-    echo "Warning: 1Password CLI (op) not found; run 'scripts/app-key.sh backup-1password $prefix' later." >&2
-    return 0
+  if ! op_preflight "$required"; then
+    return 1
   fi
 
   title="$(op_item_title "$prefix")"
-  if op item get "$title" --vault "$OP_VAULT" --format json >/dev/null 2>&1; then
+  if [[ -n "$OP_EXISTING_TITLES" ]] && grep -Fxq -- "$title" <<<"$OP_EXISTING_TITLES"; then
     echo "1Password ($OP_VAULT): '$title' already exists (skipping)."
     return 0
   fi
@@ -85,7 +123,7 @@ op_backup() {
 
   if OP_TITLE="$title" OP_REPO="$prefix" OP_ALIAS="$alias" OP_FP="$fp" \
      OP_SP="$sp" OP_KP="$kp" OP_B64="$b64" python3 - <<'PY' \
-       | op item create - --vault "$OP_VAULT" --tags "$SERVICE" "${p12_name}[file]=${ks}" >/dev/null
+       | op item create --vault "$OP_VAULT" --tags "$SERVICE" "${p12_name}[file]=${ks}" - >/dev/null
 import json, os
 
 item = {
@@ -115,6 +153,7 @@ item = {
 print(json.dumps(item))
 PY
   then
+    OP_EXISTING_TITLES="${OP_EXISTING_TITLES:+${OP_EXISTING_TITLES}$'\n'}${title}"
     echo "Backed up to 1Password (vault '$OP_VAULT', item '$title', attachment '$p12_name')."
   else
     if [[ "$required" -eq 1 ]]; then
@@ -335,13 +374,14 @@ case "$cmd" in
         *) die "unknown argument for backup-1password: $1" ;;
       esac
     done
+    op_preflight 1
     if [[ "$all" -eq 1 ]]; then
       prefixes="$(discover_keychain_prefixes)"
       [[ -n "$prefixes" ]] || die "no $SERVICE keys found in Keychain"
-      while IFS= read -r p; do
+      while IFS= read -r p <&3; do
         [[ -n "$p" ]] || continue
         backup_from_keychain "$p"
-      done <<<"$prefixes"
+      done 3<<<"$prefixes"
     else
       [[ "$repo" == */* ]] || { sed -n '2,32p' "$0"; exit 2; }
       backup_from_keychain "$repo"
