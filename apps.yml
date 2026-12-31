@@ -156,3 +156,13 @@ apps:
     license: MIT
     categories: [Navigation]
     public_source: true
+
+  - id: com.monroe.splatcapture
+    repo: SplatsFactory/SplatCaptureAndroid
+    channel: phone
+    signer: 62fe9b57dabb262cf0a02d619951b0984f68b8e1a22d61d004c8966c603ece3b
+    name: Splat Capture
+    summary: Multi-lens locked-exposure burst capture for Gaussian splats
+    license: Proprietary
+    categories: [Multimedia]
+    public_source: false

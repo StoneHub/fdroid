@@ -16,19 +16,6 @@ apps:
     # Not release-ready: recording is a TODO, placeholder icon.
     # Needs work (Monroe, 2026-12-05).
 
-  - id: com.monroe.splatcapture
-    repo: StoneHub/SplatCaptureAndroid
-    channel: phone
-    signer: 62fe9b57dabb262cf0a02d619951b0984f68b8e1a22d61d004c8966c603ece3b
-    name: Splat Capture
-    summary: PENDING
-    license: Proprietary
-    categories: [Multimedia]
-    public_source: false
-    # Branch release/fdroid-signing, no PR: the repo forbids GitHub-hosted
-    # runners (issue #4). Needs a runs-on input or Monroe's OK.
-    # Needs more development before it goes on a phone (Monroe, 2026-12-05).
-
   - id: com.stoneworks.airoaster
     repo: StoneHub/AI_Roaster
     channel: phone
