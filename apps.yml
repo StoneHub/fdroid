@@ -146,3 +146,13 @@ apps:
     categories: [Connectivity, Security]
     public_source: true
     tag_prefix: android-v
+
+  - id: com.stonecode.pickmyroute
+    repo: StoneHub/PickMyRoute
+    channel: phone
+    signer: 877d7984cd99b16e67c2aa1f12251d718b044da76e5096bd601024c3fbbfdcce
+    name: PickMyRoute
+    summary: Pick the roads you want to drive, then navigate them offline or in Android Auto
+    license: MIT
+    categories: [Navigation]
+    public_source: true
